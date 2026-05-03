@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Wheel - Let the Universe Choose</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: clamp(2rem, 5vw, 4rem);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: 300;
+        }
+
+        /* Input Section */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn-spin {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            color: white;
+            font-size: 1.2rem;
+            padding: 20px 40px;
+            margin: 30px auto;
+            display: block;
+            min-width: 200px;
+        }
+
+        .btn-spin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Options List */
+        .options-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .delete-btn {
+            background: rgba(255, 69, 0, 0.2);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Wheel Container */
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: clamp(300px, 70vw, 500px);
+            height: clamp(300px, 70vw, 500px);
+            margin-bottom: 20px;
+        }
+
+        /* Wheel */
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-origin: center;
+            cursor: pointer;
+            border: 8px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 0 50px rgba(255, 255, 255, 0.3),
+                inset 0 0 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            left: 50%;
+            top: 50%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            border-radius: 50% 50% 0 0;
+            padding: 20px;
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            overflow: hidden;
+        }
+
+        /* Center Needle */
+        .needle {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 40px solid #ff4757;
+            z-index: 20;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            transition: transform 0.1s ease;
+        }
+
+        .needle::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: -8px;
+            width: 16px;
+            height: 16px;
+            background: #ff4757;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(255, 71, 87, 0.6);
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 50%;
+            z-index: 15;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.6);
+        }
+
+        /* Result Popup */
+        .result-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .result-popup.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .result-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(30px);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.5);
+            max-width: 90vw;
+            transform: scale(0.7) rotateX(20deg);
+            animation: popupIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        @keyframes popupIn {
+            to {
+                transform: scale(1) rotateX(0deg);
+            }
+        }
+
+        .result-title {
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            font-weight: 700;
+            background: linear-gradient(45deg, #4ecdc4, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            text-shadow: none;
+        }
+
+        .result-option {
+            font-size: clamp(1.8rem, 6vw, 4rem);
+            font-weight: 800;
+            color: white;
+            margin: 20px 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            letter-spacing: 2px;
+        }
+
+        .close-btn {
+            margin-top: 30px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 1001;
+            animation: confetti-fall linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+
+            .wheel-wrapper {
+                margin: 20px auto;
+            }
+
+            .container {
+                padding: 15px;
+                gap: 20px;
+            }
+
+            .btn-spin {
+                min-width: 180px;
+                padding: 18px 30px;
+            }
+        }
+
+        /* Spinning animation */
+        .wheel.spinning {
+            animation: spin 4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(var(--final-rotation)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎡 Decision Wheel</h1>
+            <p class="subtitle">Let the Universe Decide for You</p>
+        </header>
+
+        <!-- Input Section -->
+        <section class="glass input-section">
+            <h2 style="color: white; margin-bottom: 20px; text-align: center;">Add Your Options</h2>
+            <div class="input-group">
+                <input type="text" id="optionInput" placeholder="Enter an option (e.g., Pizza)" maxlength="20">
+                <button class="btn btn-primary" onclick="addOption()">Add Option</button>
+            </div>
+            <div class="options-list" id="optionsList"></div>
+        </section>
+
+        <!-- Wheel Section -->
+        <section class="glass wheel-container">
+            <div class="wheel-wrapper">
+                <div class="needle" id="needle"></div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-center"></div>
+                </div>
+            </div>
+            <button class="btn btn-spin" id="spinBtn" onclick="spinWheel()" disabled>
+                🌀 Spin the Wheel!
+            </button>
+        </section>
+    </div>
+
+    <!-- Result Popup -->
+    <div class="result-popup" id="resultPopup">
+        <div class="result-content glass">
+            <div class="result-title">✨ The Universe Has Spoken ✨</div>
+            <div class="result-option" id="resultOption"></div>
+            <p style="color: rgba(255,255,255,0.8); margin: 20px 0; font-weight: 300;">
+                Trust the cosmic decision!
+            </p>
+            <button class="btn btn-primary close-btn" onclick="closeResult()">Spin Again</button>
+        </div>
+    </div>
+
+    <script>
+        let options = [];
+        let colors = [
+            '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f093fb',
+            '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43'
+        ];
+
+        const optionInput = document.getElementById('optionInput');
+        const optionsList = document.getElementById('optionsList');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultPopup = document.getElementById('resultPopup');
+        const resultOption = document.getElementById('resultOption');
+
+        // Add Option
+        function addOption() {
+            const text = optionInput.value.trim();
+            if (text && !options.includes(text)) {
+                options.push(text);
+                optionInput.value = '';
+                updateOptionsList();
+                updateWheel();
+                spinBtn.disabled = false;
+            }
+        }
+
+        // Enter key support
+        optionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addOption();
+        });
+
+        // Update Options List
+        function updateOptionsList() {
+            optionsList.innerHTML = options.map((option, index) => `
+                <div class="option-item">
+                    <span style="background: ${colors[index % colors.length]}; padding: 5px 12px; border-radius: 20px; font-weight: 500; color: white;">${option}</span>
+                    <button class="delete-btn" onclick="removeOption(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // Remove Option
+        function removeOption(index) {
+            options.splice(index, 1);
+            updateOptionsList();
+            updateWheel();
+            if (options.length === 0) {
+                spinBtn.disabled = true;
+                wheel.innerHTML = '<div class="wheel-center"></div>';
+            }
+        }
+
+        // Update Wheel
+        function updateWheel() {
+            const segmentSize = 360 / options.length;
+            wheel.innerHTML = '<div class="wheel-center"></div>';
+            
+            options.forEach((option, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'segment';
+                segment.style.background = colors[index % colors.length];
+                segment.style.transform = `rotate(${index * segmentSize}deg) skewY(-${segmentSize}deg)`;
+                segment.innerHTML = `<div style="transform: skewY(${segmentSize}deg) rotate(${segmentSize/2}deg);">${option}</div>`;
+                wheel.appendChild(segment);
+            });
+        }
+
+        // Spin Wheel
+        function spinWheel() {
+            if (options.length < 2) return;
+
+            spinBtn.disabled = true;
+            optionInput.disabled = true;
+
+            // Random rotation (5+ full spins + random segment)
+            const minRotations = 5;
+            const segmentSize = 360 / options.length;
+            const randomSegment = Math.floor(Math.random() * options.length);
+            const randomRotation = minRotations * 360 + (randomSegment * segmentSize) + (Math.random() * segmentSize);
+            
+            wheel.style.setProperty('--final-rotation', `${randomRotation}deg`);
+            wheel.classList.add('spinning');
+
+            // Needle shake
+            document.getElementById('needle').style.transform = 'translateX(-50%) rotate(5deg)';
+            setTimeout(() => {
+                document.getElementById('needle').style.transform = 'translateX(-50%) rotate(-5deg)';
+            }, 100);
+            setTimeout(() => {
+                document.getElementById('needle').style.transform = 'translateX(-50%)';
+            }, 200);
+
+            // Animation end
+            setTimeout(() => {
+                wheel.classList.remove('spinning');
+                const normalizedRotation = randomRotation % 360;
+                const winningIndex = Math.floor((360 - normalizedRotation + 90) / segmentSize) % options.length;
+                showResult(options[winningIndex]);
+            }, 4000);
+        }
+
+        // Show Result
+        function showResult(option) {
+            resultOption.textContent = option;
+            resultPopup.classList.add('show');
+            createConfetti();
+        }
+
+        // Close Result
+        function closeResult() {
+            resultPopup.classList.remove('show');
+            spinBtn.disabled = false;
+            optionInput.disabled = false;
+            spinBtn.textContent = '🌀 Spin Again!';
+        }
+
+        // Confetti Effect
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f093fb'];
+            const count = 100;
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
